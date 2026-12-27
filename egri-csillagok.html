@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egri csillagok kvíz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one quiz-sheet column (max 44rem); a single sheet swaps between setup, question and result. */
+:root{
+  --paper:#F3F5FA; --surface:#FFFFFF; --ink:#141B33; --muted:#59627F; --line:#D8DDEA;
+  --accent:#2445D1; --accent-ink:#FFFFFF; --accent-soft:#E7ECFD;
+  --ok:#17804F; --ok-soft:#E2F3EA; --bad:#C3332B; --bad-soft:#FBE8E6;
+  --m-to:#141B33; --m-kepzo:#7B3FC4; --m-jel:#0E7F86; --m-rag:#B35F16;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-hand:"Caveat","Segoe Print","Comic Sans MS",cursive;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1324; --surface:#161D33; --ink:#E7EBF6; --muted:#9BA4C2; --line:#2B3454;
+    --accent:#8FA5FF; --accent-ink:#0E1324; --accent-soft:#1F2A55;
+    --ok:#55C98E; --ok-soft:#12321F; --bad:#FF7B70; --bad-soft:#3A1918;
+    --m-to:#E7EBF6; --m-kepzo:#C39BFF; --m-jel:#4FD1D9; --m-rag:#F2A35E;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1324; --surface:#161D33; --ink:#E7EBF6; --muted:#9BA4C2; --line:#2B3454;
+  --accent:#8FA5FF; --accent-ink:#0E1324; --accent-soft:#1F2A55;
+  --ok:#55C98E; --ok-soft:#12321F; --bad:#FF7B70; --bad-soft:#3A1918;
+  --m-to:#E7EBF6; --m-kepzo:#C39BFF; --m-jel:#4FD1D9; --m-rag:#F2A35E;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0}
+[hidden]{display:none!important}
+a{color:var(--accent)}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+p{margin:0}
+
+.wrap{max-width:44rem;margin:0 auto;padding-block:2rem 3.5rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:1.5rem}
+
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2.3rem,7vw,3.2rem);line-height:1;margin:0;letter-spacing:-.02em}
+h2{font-family:var(--f-display);font-weight:700;font-size:clamp(1.3rem,4.4vw,1.65rem);line-height:1.28;text-wrap:balance;margin:0}
+h2:focus{outline:none}
+h2:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+h3{font-family:var(--f-display);font-weight:700;font-size:1.05rem;margin:0}
+.muted{color:var(--muted)}
+
+/* Masthead */
+.masthead{display:flex;flex-direction:column;gap:.85rem}
+.motto{font-family:var(--f-hand);font-weight:700;font-size:1.9rem;line-height:1.1;color:var(--accent);transform:rotate(-2deg);transform-origin:left}
+.lede{max-width:60ch;color:var(--muted)}
+.wrap[data-view="quiz"] .motto,.wrap[data-view="quiz"] .lede,
+.wrap[data-view="result"] .motto,.wrap[data-view="result"] .lede{display:none}
+.wrap[data-view="quiz"] h1,.wrap[data-view="result"] h1{font-size:1.6rem}
+
+/* Sheet */
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(1.1rem,4vw,1.75rem);display:flex;flex-direction:column;gap:1.35rem;min-width:0}
+.field{display:flex;flex-direction:column;gap:.55rem;border:0;padding:0;margin:0;min-width:0}
+.label{font-size:.76rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:0}
+.note{font-size:.85rem;color:var(--muted)}
+
+.segctl{display:flex;flex-wrap:wrap;gap:.5rem;position:relative}
+.segctl input,.chip input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.segctl label{padding:.5rem 1.05rem;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums;background:var(--surface);color:var(--ink)}
+.segctl label:hover{border-color:var(--accent)}
+.segctl input:checked + label{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.segctl input:focus-visible + label{outline:3px solid var(--accent);outline-offset:2px}
+
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{position:relative;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:.5rem;padding:.48rem .8rem;border:1px solid var(--line);border-radius:8px;font-weight:500;color:var(--muted);background:var(--surface);user-select:none}
+.chip span::before{content:"";width:1rem;height:1rem;border-radius:4px;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:.68rem;line-height:1}
+.chip:hover span{border-color:var(--accent)}
+.chip input:checked + span{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.chip input:checked + span::before{content:"✓";background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800}
+.chip input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.chip em{font-style:normal;font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--muted)}
+
+input[type="text"]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:.62rem .8rem;width:100%;max-width:22rem}
+input[type="text"]:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+
+.btn{font:inherit;font-weight:600;padding:.72rem 1.2rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:border-color .15s,color .15s,filter .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.linkbtn{font:inherit;font-size:.9rem;background:none;border:0;padding:.3rem 0;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--bad)}
+.start-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.warn{color:var(--bad);font-weight:600;font-size:.9rem}
+.hint{font-size:.85rem;color:var(--muted)}
+kbd{font-family:var(--f-body);font-size:.78rem;font-weight:600;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3rem;background:var(--paper)}
+
+/* Quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.topic-tag{font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:.28rem .6rem;border-radius:6px}
+.counter{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600;font-size:.92rem}
+.progress{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:-.5rem}
+.progress span{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .35s ease}
+#q-text b,.rq b{color:var(--accent);font-weight:800}
+
+.options{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.opt{width:100%;display:flex;align-items:center;gap:.85rem;text-align:left;font:inherit;font-size:1.02rem;line-height:1.4;padding:.78rem 1rem;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;transition:border-color .15s,background-color .15s,opacity .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.key{flex:none;width:1.9rem;height:1.9rem;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);font-weight:700;font-size:.85rem;color:var(--muted);background:var(--paper)}
+.txt{flex:1;min-width:0}
+.mark{flex:none;width:1.2rem;text-align:center;font-weight:800;font-size:1.1rem}
+.opt.is-correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.is-correct .key{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.is-correct .mark{color:var(--ok)}
+.opt.is-wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.is-wrong .key{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.opt.is-wrong .txt{text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:2px}
+.opt.is-wrong .mark{color:var(--bad)}
+.opt.is-dim{opacity:.5}
+
+.feedback{background:var(--paper);border-radius:10px;padding:.85rem 1.05rem 1rem;display:flex;flex-direction:column;gap:.35rem}
+.verdict{font-family:var(--f-hand);font-weight:700;font-size:1.75rem;line-height:1.1}
+.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+.rule{max-width:62ch}
+.rule .label{margin-right:.35rem}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:.75rem 1rem;flex-wrap:wrap}
+.qfoot-left{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.score{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600;font-size:.92rem}
+
+/* Result */
+.result-top{display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap}
+.result-top > div{min-width:0;display:flex;flex-direction:column;gap:.25rem}
+.grade{width:5.6rem;height:5.6rem;flex:none;display:grid;place-items:center;border:3px solid var(--bad);border-radius:47% 53% 44% 56% / 56% 44% 55% 45%;transform:rotate(-7deg);color:var(--bad);font-family:var(--f-hand);font-weight:700;font-size:3.9rem;line-height:1;padding-bottom:.25rem}
+.tablewrap{overflow-x:auto}
+.breakdown{width:100%;border-collapse:collapse;font-size:.95rem}
+.breakdown th,.breakdown td{padding:.55rem .5rem .55rem 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.breakdown th{font-weight:500}
+.breakdown td.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;color:var(--muted);font-weight:600;padding-right:1rem}
+.breakdown td.barcell{width:38%;padding-right:0}
+.minibar{display:block;height:8px;background:var(--line);border-radius:999px;overflow:hidden;min-width:4rem}
+.minibar span{display:block;height:100%;background:var(--accent);border-radius:999px}
+.minibar span.full{background:var(--ok)}
+.review{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.review li{padding:.9rem 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:.3rem}
+.review li:first-child{padding-top:0}
+.rq{font-weight:600}
+.ra{font-size:.95rem}
+.ra.bad{color:var(--bad)} .ra.bad s{text-decoration-thickness:2px}
+.ra.ok{color:var(--ok);font-weight:600}
+.rr{font-size:.9rem;color:var(--muted);max-width:62ch}
+.perfect{font-family:var(--f-hand);font-weight:700;font-size:1.6rem;color:var(--ok)}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap}
+#r-copytext{font:inherit;font-size:.9rem;width:100%;min-height:7rem;padding:.7rem;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);resize:vertical}
+.section{display:flex;flex-direction:column;gap:.7rem}
+
+.colophon{font-size:.8rem;color:var(--muted);max-width:62ch}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="wrap" data-view="start">
+  <header class="masthead">
+    <p class="eyebrow">Kötelező olvasmány · feleletválasztós kvíz</p>
+    <h1>Egri csillagok</h1>
+    <p class="motto">„Ha félsz, nem élsz!”</p>
+    <p class="lede"><span id="lede-n">20</span> kérdés Gárdonyi Géza regényének első feléből, az első három részből. Minden válasz után rövid magyarázatot kapsz, a végén pedig részenkénti összesítést és tájékoztató jegyet.</p>
+  </header>
+
+  <main>
+    <!-- Setup -->
+    <section class="sheet" id="v-start" aria-labelledby="start-title">
+      <h2 id="start-title">Állítsd össze a kört</h2>
+
+      <fieldset class="field">
+        <legend class="label">Hány kérdés legyen?</legend>
+        <div class="segctl">
+          <input type="radio" name="count" id="c-10" value="10"><label for="c-10">10</label>
+          <input type="radio" name="count" id="c-all" value="all" checked><label for="c-all">Mind (<span id="c-all-n">20</span>)</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="label">Melyik részekből?</legend>
+        <div class="chips" id="topics"></div>
+      </fieldset>
+
+      <div class="field">
+        <label class="label" for="name">Neved</label>
+        <input type="text" id="name" maxlength="40" autocomplete="off" placeholder="pl. Kiss Anna">
+        <p class="note">Nem kötelező. Az eredménylapon és a kimásolt eredményben jelenik meg.</p>
+      </div>
+
+      <div class="start-row">
+        <button type="button" class="btn primary" id="start">Kezdjük · 20 kérdés</button>
+        <p class="warn" id="start-msg" aria-live="polite"></p>
+      </div>
+      <p class="hint">Billentyűzettel is megy: <kbd>1</kbd>–<kbd>4</kbd> vagy <kbd>A</kbd>–<kbd>D</kbd> a válasz, <kbd>Enter</kbd> a következő kérdés.</p>
+    </section>
+
+    <!-- Question -->
+    <section class="sheet" id="v-quiz" hidden aria-labelledby="q-text">
+      <div class="qhead">
+        <span class="topic-tag" id="q-topic">Témakör</span>
+        <span class="counter" id="q-counter">1. kérdés / 10</span>
+      </div>
+      <div class="progress" aria-hidden="true"><span id="q-bar"></span></div>
+      <h2 id="q-text" tabindex="-1">Kérdés</h2>
+      <ol class="options" id="q-options" aria-label="Válaszlehetőségek"></ol>
+      <div aria-live="polite">
+        <div class="feedback" id="q-feedback" hidden>
+          <p class="verdict" id="q-verdict"></p>
+          <p class="rule"><span class="label">Magyarázat</span><span id="q-rule"></span></p>
+        </div>
+      </div>
+      <div class="qfoot">
+        <div class="qfoot-left">
+          <span class="score" id="q-score">Eddig 0 helyes</span>
+          <button type="button" class="linkbtn" id="q-quit">Kilépés</button>
+        </div>
+        <button type="button" class="btn primary" id="q-next" hidden>Következő kérdés</button>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section class="sheet" id="v-result" hidden aria-labelledby="r-head">
+      <div class="result-top">
+        <div class="grade" id="r-gradebox" role="img" aria-label="Tájékoztató jegy"><span id="r-grade" aria-hidden="true">5</span></div>
+        <div>
+          <p class="eyebrow" id="r-who">Eredménylap</p>
+          <h2 id="r-head" tabindex="-1">0 / 0 helyes válasz</h2>
+          <p class="muted" id="r-sub"></p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Részenként</h3>
+        <div class="tablewrap">
+          <table class="breakdown"><tbody id="r-break"></tbody></table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 id="r-review-title">Átnézendő kérdések</h3>
+        <p class="perfect" id="r-perfect" hidden>Hibátlan! Minden kérdésre jól válaszoltál.</p>
+        <ol class="review" id="r-review"></ol>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="r-retry">A hibás kérdések újra</button>
+        <button type="button" class="btn" id="r-new">Új kör</button>
+        <button type="button" class="btn" id="r-copy">Eredmény másolása</button>
+      </div>
+      <textarea id="r-copytext" readonly hidden aria-label="Az eredmény szövege"></textarea>
+      <p class="hint" id="r-copystatus" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <p class="colophon">A válaszok és a név a saját böngésződben maradnak, a program sehova nem küldi el őket. A jegy csak tájékoztató: 90%-tól jeles, 75%-tól jó, 60%-tól közepes, 40%-tól elégséges.</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var TOPICS = [
+  {id:'r1', name:'I. Hol terem a magyar vitéz?'},
+  {id:'r2', name:'II. Oda Buda!'},
+  {id:'r3', name:'III. A rab oroszlán'}
+];
+
+/* a[0] mindig a helyes válasz; a válaszok sorrendjét a program keveri, a kérdések a történet sorrendjében jönnek. */
+var Q = [
+  {t:"r1", q:"Mit csinál Gergő és Vicuska a regény legelején?",
+   a:["A patakban fürdenek", "Az erdőben gombát szednek", "A templomban imádkoznak", "A várudvaron kardoznak"],
+   e:"A történet 1533-ban indul, a Mecsekben: a két gyerek a patakban fürdik, közben Gergő a szürke lóra vigyáz."},
+  {t:"r1", q:"Hogy hívják a félszemű törököt, aki elrabolja a gyerekeket?",
+   a:["Jumurdzsák", "Tulipán", "Hajván", "Veli bég"],
+   e:"Jumurdzsák az, akinek az egyik szeme be van kötve. Később is többször keresztezi Gergely útját."},
+  {t:"r1", q:"Kinek a lánya Vicuska?",
+   a:["Cecey Péteré", "Dobó Istváné", "Török Bálinté", "Mekcsey Istváné"],
+   e:"Vicuska, vagyis Cecey Éva Cecey Péter lánya. Az apja falábú öreg vitéz, akinek a jobb keze is hiányzik."},
+  {t:"r1", q:"Mire gondolnak a falubeliek, amikor a gyerekek eltűnnek?",
+   a:["Belefulladtak a patakba", "Megszöktek Budára", "Farkasok támadták meg őket", "Eltévedtek a várban"],
+   e:"A ruháikat a patak partján találják meg, ezért azt hiszik, hogy vízbe fúltak."},
+  {t:"r1", q:"Hogyan szabadulnak ki a gyerekek a török rabságból?",
+   a:["Éjszaka lóval megszöknek", "Cecey váltságdíjat fizet értük", "Jumurdzsák megsajnálja őket", "Török Bálint kicseréli őket"],
+   e:"Amíg a törökök alszanak, Gergő kioson Vicuskával. A szürkével együtt a török lovát is elviszik."},
+  {t:"r1", q:"Kitől kap Gergő kardot?",
+   a:["Dobó Istvántól", "Cecey Pétertől", "Tinódi Sebestyéntől", "Zrínyi Miklóstól"],
+   e:"Dobó István a Móré Lászlótól zsákmányolt holmiból ad neki egy bársonyhüvelyű kardot."},
+  {t:"r1", q:"Mit tesz Gábor pap a fogoly Jumurdzsákkal?",
+   a:["Elengedi, de elveszi a talizmánját", "Felakasztja egy fára a falu szélén", "Magával viszi rabként Szigetvárra", "Átadja Dobó István katonáinak"],
+   e:"Gábor pap nem tudja megölni, inkább szabadon engedi. A talizmán egy félholddal és csillagokkal díszített gyűrűt rejt."},
+  {t:"r1", q:"Kinek a családjánál nevelkedik tovább Gergő?",
+   a:["Török Bálintnál", "Dobó Istvánnál", "Zrínyi Miklósnál", "Mekcsey Istvánnál"],
+   e:"Szigetváron Török Bálint úgy dönt, hogy Gergő az ő fiaival, Jancsival és Ferivel együtt tanul."},
+  {t:"r2", q:"Mire készül Gábor pap 1541-ben a Mecsekben?",
+   a:["Puskaporral felrobbantja a szultánt", "Kiszabadítja Budáról a királynét", "Elrejti Cecey aranyait a törökök elől", "Sereget gyűjt Buda felmentésére"],
+   e:"Az út alá puskaport rejtenek, mert arra vonul Buda felé a török sereg a szultánnal."},
+  {t:"r2", q:"Mi lesz a robbantás eredménye?",
+   a:["A szultán sértetlen marad", "A szultán súlyosan megsebesül", "A török sereg hazafordul", "A puskapor nem gyullad meg"],
+   e:"A robbanás a janicsárokat éri, a szultán nem sérül meg. A törökök ezután átkutatják a környéket."},
+  {t:"r2", q:"Mi történik Gábor pappal a robbantás után?",
+   a:["Belehal a sérüléseibe", "Budára menekül Ceceyékhez", "Áttér a török hitre", "Elhajózik Konstantinápolyba"],
+   e:"Súlyosan sebesülten kerül török kézre, és meghal. A szultán tisztességesen eltemetteti."},
+  {t:"r2", q:"Honnan ismeri Tulipán olyan jól a török csapatokat?",
+   a:["Régen ő is janicsár volt", "Kereskedőként járt köztük", "Egy könyvben olvasott róluk", "Gábor pap tanította meg rá"],
+   e:"Tulipán egykori janicsár, aki Ceceyéknél szolgál. Ezért tudja elmagyarázni Gergelynek, kik vonulnak el előttük."},
+  {t:"r2", q:"Mit mutat Hajván a rab Gergelynek?",
+   a:["Magyar várak rajzait", "A szultán titkos levelét", "Gábor pap végrendeletét", "Török Bálint gyűrűjét"],
+   e:"A papírok egy halott dervistől származnak. Gergely átír rajtuk néhány jelet, hogy a török ne vehesse hasznukat."},
+  {t:"r2", q:"Hogyan foglalják el a törökök Budát?",
+   a:["Nézelődőként szivárognak be", "Hosszú ostrommal, ágyúkkal", "Alagutat ásnak a falak alatt", "Kiéheztetik a várvédőket"],
+   e:"A janicsárok kis csoportokban, bámészkodva lepik el a várost, majd kürtszóra fegyvert rántanak. A magyar urakat közben a szultán sátrában tartják."},
+  {t:"r2", q:"Mi lesz Török Bálint sorsa Buda elfoglalása után?",
+   a:["A szultán rabláncon elviszi", "Ő lesz Buda kormányzója", "Elkíséri a királynét Lippára", "Hazatér a családjához"],
+   e:"A szultán nem engedi haza a sátrából, és amikor elindul, fogolyként magával viszi."},
+  {t:"r3", q:"Hol raboskodik Török Bálint?",
+   a:["A Héttoronyban", "A budai várban", "A drinápolyi palotában", "A szigetvári börtönben"],
+   e:"A konstantinápolyi Héttorony török neve Jedikula. Bálint rabtársa ott Maylád István."},
+  {t:"r3", q:"Milyen felirat kerül Gergely kardjára?",
+   a:["A hazáért!", "A királyért!", "Éváért mindent!", "Győzelem vagy halál!"],
+   e:"A kardokra Tinódi Sebestyén írja a feliratokat Debrecenben. A „Ha félsz, nem élsz!” mondat is tőle való."},
+  {t:"r3", q:"Kihez akarják férjhez adni Évát?",
+   a:["Fürjes Ádámhoz", "Mekcsey Istvánhoz", "Török Jancsihoz", "Maylád Istvánhoz"],
+   e:"Fürjes Ádám a királyné hadnagya, a házasságot a királyné akarja. Éva a gyalui lakodalom éjszakáján megszökik Gergellyel."},
+  {t:"r3", q:"Kiknek adják ki magukat Gergelyék Konstantinápolyban?",
+   a:["Olasz énekeseknek", "Perzsa kereskedőknek", "Lengyel követeknek", "Görög halászoknak"],
+   e:"Olasz énekesként bejutnak a Héttoronyba is, ahol Jancsi viszontlátja az édesapját."},
+  {t:"r3", q:"Miért nem sikerül kiszabadítani Török Bálintot?",
+   a:["Veli bég csapdát állít nekik", "Bálint nem akar velük menni", "Viharban elsüllyed a hajójuk", "Elfogy az úton a pénzük"],
+   e:"A bég látszólag belemegy az alkuba, de a hajónál katonák rohannak elő. Gergelyék elmenekülnek, Bálint rab marad."}
+];
+
+var LETTERS = ['A','B','C','D','E'];
+var GRADES = [[90,5,'jeles'],[75,4,'jó'],[60,3,'közepes'],[40,2,'elégséges'],[0,1,'elégtelen']];
+var $ = function(id){ return document.getElementById(id); };
+
+var S = {view:'start', count:'all', topics:TOPICS.map(function(t){return t.id;}), name:'', run:null};
+
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; }
+  return a;
+}
+function range(n){ var r = []; for (var i = 0; i < n; i++) r.push(i); return r; }
+function topicName(id){ for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].id === id) return TOPICS[i].name; return ''; }
+function pool(){ return range(Q.length).filter(function(i){ return S.topics.indexOf(Q[i].t) >= 0; }); }
+function plannedCount(){ var n = pool().length; return S.count === 'all' ? n : Math.min(+S.count, n); }
+function gradeFor(pct){ for (var i = 0; i < GRADES.length; i++) if (pct >= GRADES[i][0]) return GRADES[i]; return GRADES[GRADES.length-1]; }
+
+/* ---------- Setup ---------- */
+function buildStart(){
+  var box = $('topics');
+  TOPICS.forEach(function(t){
+    var n = Q.filter(function(q){ return q.t === t.id; }).length;
+    var lab = document.createElement('label'); lab.className = 'chip';
+    var inp = document.createElement('input'); inp.type = 'checkbox'; inp.id = 't-' + t.id; inp.value = t.id;
+    var sp = document.createElement('span');
+    sp.appendChild(document.createTextNode(t.name + ' '));
+    var em = document.createElement('em'); em.textContent = n; sp.appendChild(em);
+    lab.appendChild(inp); lab.appendChild(sp); box.appendChild(lab);
+    inp.addEventListener('change', function(){
+      S.topics = TOPICS.map(function(x){ return x.id; }).filter(function(id){ return $('t-' + id).checked; });
+      syncStart();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="count"]'), function(r){
+    r.addEventListener('change', function(){ if (r.checked){ S.count = r.value; syncStart(); } });
+  });
+  $('name').addEventListener('input', function(e){ S.name = e.target.value.slice(0, 40); });
+  $('lede-n').textContent = Q.length;
+}
+function syncStart(){
+  TOPICS.forEach(function(t){ $('t-' + t.id).checked = S.topics.indexOf(t.id) >= 0; });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="count"]'), function(r){ r.checked = (r.value === S.count); });
+  if ($('name').value !== S.name) $('name').value = S.name;
+  var n = pool().length, k = plannedCount();
+  $('c-all-n').textContent = n;
+  $('start').disabled = n === 0;
+  $('start').textContent = n === 0 ? 'Kezdjük' : 'Kezdjük · ' + k + ' kérdés';
+  $('start-msg').textContent = n === 0 ? 'Válassz legalább egy részt.' : '';
+}
+
+/* ---------- Quiz ---------- */
+function startRun(idxs){
+  S.run = {
+    items: idxs.slice().sort(function(a, b){ return a - b; }).map(function(qi){ return {qi:qi, order:shuffle(range(Q[qi].a.length))}; }),
+    idx: 0,
+    picks: []
+  };
+  S.view = 'quiz';
+  render();
+  window.scrollTo(0, 0);
+  $('q-text').focus({preventScroll:true});
+}
+function isAnswered(R, i){ return typeof R.picks[i] === 'number'; }
+function correctCount(R){ var c = 0; R.items.forEach(function(it, i){ if (R.picks[i] === 0) c++; }); return c; }
+
+function renderQuiz(){
+  var R = S.run, it = R.items[R.idx], q = Q[it.qi], total = R.items.length;
+  var answered = isAnswered(R, R.idx), picked = R.picks[R.idx];
+  $('q-topic').textContent = topicName(q.t);
+  $('q-counter').textContent = (R.idx + 1) + '. kérdés / ' + total;
+  $('q-bar').style.width = ((R.idx + (answered ? 1 : 0)) / total * 100) + '%';
+  $('q-text').innerHTML = q.q;
+
+  var ol = $('q-options'); ol.innerHTML = '';
+  it.order.forEach(function(ai, pos){
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt'; b.id = 'opt-' + pos;
+    b.innerHTML = '<span class="key" aria-hidden="true">' + LETTERS[pos] + '</span><span class="txt"></span><span class="mark" aria-hidden="true"></span>';
+    b.querySelector('.txt').textContent = q.a[ai];
+    if (answered){
+      b.disabled = true;
+      if (ai === 0){ b.classList.add('is-correct'); b.querySelector('.mark').textContent = '✓'; b.setAttribute('aria-label', q.a[ai] + ' – helyes válasz'); }
+      else if (ai === picked){ b.classList.add('is-wrong'); b.querySelector('.mark').textContent = '✗'; b.setAttribute('aria-label', q.a[ai] + ' – a te válaszod, hibás'); }
+      else b.classList.add('is-dim');
+    } else {
+      b.addEventListener('click', function(){ pick(ai); });
+    }
+    li.appendChild(b); ol.appendChild(li);
+  });
+
+  var fb = $('q-feedback');
+  if (answered){
+    var ok = picked === 0;
+    $('q-verdict').textContent = ok ? 'Helyes!' : 'Nem ez a jó válasz.';
+    $('q-verdict').className = 'verdict ' + (ok ? 'ok' : 'bad');
+    $('q-rule').innerHTML = q.e;
+    fb.hidden = false;
+  } else fb.hidden = true;
+
+  $('q-next').hidden = !answered;
+  $('q-next').textContent = R.idx === total - 1 ? 'Eredmény megtekintése' : 'Következő kérdés';
+  $('q-score').textContent = 'Eddig ' + correctCount(R) + ' helyes';
+  resetQuit();
+}
+function pick(ai){
+  var R = S.run;
+  if (isAnswered(R, R.idx)) return;
+  R.picks[R.idx] = ai;
+  renderQuiz();
+  $('q-next').focus({preventScroll:true});
+  var fb = $('q-feedback');
+  if (fb.getBoundingClientRect().bottom > window.innerHeight) $('q-next').scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+function next(){
+  var R = S.run;
+  if (!isAnswered(R, R.idx)) return;
+  if (R.idx < R.items.length - 1){
+    R.idx++;
+    renderQuiz();
+    $('v-quiz').scrollIntoView({block:'start'});
+    $('q-text').focus({preventScroll:true});
+  } else {
+    S.view = 'result';
+    render();
+    window.scrollTo(0, 0);
+    $('r-head').focus({preventScroll:true});
+  }
+}
+var quitArmed = false, quitTimer = null;
+function resetQuit(){ quitArmed = false; clearTimeout(quitTimer); $('q-quit').textContent = 'Kilépés'; }
+$('q-quit').addEventListener('click', function(){
+  if (!quitArmed){
+    quitArmed = true;
+    $('q-quit').textContent = 'Biztosan kilépsz? Kattints újra';
+    quitTimer = setTimeout(resetQuit, 4000);
+    return;
+  }
+  resetQuit();
+  S.view = 'start'; S.run = null; render();
+  $('start').focus();
+});
+
+/* ---------- Result ---------- */
+function resultData(){
+  var R = S.run, total = R.items.length, correct = correctCount(R);
+  var pct = total ? Math.round(correct / total * 100) : 0;
+  var g = gradeFor(pct);
+  var byTopic = [];
+  TOPICS.forEach(function(t){
+    var all = 0, good = 0;
+    R.items.forEach(function(it, i){ if (Q[it.qi].t === t.id){ all++; if (R.picks[i] === 0) good++; } });
+    if (all) byTopic.push({name:t.name, all:all, good:good});
+  });
+  var wrong = [];
+  R.items.forEach(function(it, i){ if (R.picks[i] !== 0) wrong.push({qi:it.qi, pick:R.picks[i]}); });
+  return {total:total, correct:correct, pct:pct, grade:g[1], gradeName:g[2], byTopic:byTopic, wrong:wrong};
+}
+function renderResult(){
+  var d = resultData(), nm = S.name.trim();
+  $('r-grade').textContent = d.grade;
+  $('r-gradebox').setAttribute('aria-label', 'Tájékoztató jegy: ' + d.grade + ', ' + d.gradeName);
+  $('r-who').textContent = nm ? 'Eredménylap · ' + nm : 'Eredménylap';
+  $('r-head').textContent = d.correct + ' / ' + d.total + ' helyes válasz';
+  $('r-sub').textContent = d.pct + '% · tájékoztató jegy: ' + d.gradeName + ' (' + d.grade + ')';
+
+  var tb = $('r-break'); tb.innerHTML = '';
+  d.byTopic.forEach(function(x){
+    var tr = document.createElement('tr');
+    var th = document.createElement('th'); th.scope = 'row'; th.textContent = x.name;
+    var tdN = document.createElement('td'); tdN.className = 'num'; tdN.textContent = x.good + ' / ' + x.all;
+    var tdB = document.createElement('td'); tdB.className = 'barcell';
+    var bar = document.createElement('span'); bar.className = 'minibar'; bar.setAttribute('aria-hidden', 'true');
+    var fill = document.createElement('span'); fill.style.width = (x.good / x.all * 100) + '%'; if (x.good === x.all) fill.className = 'full';
+    bar.appendChild(fill); tdB.appendChild(bar);
+    tr.appendChild(th); tr.appendChild(tdN); tr.appendChild(tdB); tb.appendChild(tr);
+  });
+
+  var ol = $('r-review'); ol.innerHTML = '';
+  $('r-review-title').textContent = d.wrong.length ? 'Átnézendő kérdések (' + d.wrong.length + ')' : 'Átnézendő kérdések';
+  $('r-perfect').hidden = d.wrong.length > 0;
+  ol.hidden = d.wrong.length === 0;
+  $('r-retry').hidden = d.wrong.length === 0;
+  d.wrong.forEach(function(w){
+    var q = Q[w.qi];
+    var li = document.createElement('li');
+    var pq = document.createElement('p'); pq.className = 'rq'; pq.innerHTML = q.q;
+    var pa = document.createElement('p'); pa.className = 'ra bad';
+    pa.appendChild(document.createTextNode('Válaszod: '));
+    var s = document.createElement('s'); s.textContent = typeof w.pick === 'number' ? q.a[w.pick] : '–'; pa.appendChild(s);
+    var pc = document.createElement('p'); pc.className = 'ra ok'; pc.textContent = 'Helyes: ' + q.a[0];
+    var pr = document.createElement('p'); pr.className = 'rr'; pr.innerHTML = q.e;
+    li.appendChild(pq); li.appendChild(pa); li.appendChild(pc); li.appendChild(pr);
+    ol.appendChild(li);
+  });
+
+  $('r-copytext').hidden = true;
+  $('r-copystatus').textContent = '';
+}
+function resultText(){
+  var d = resultData(), nm = S.name.trim();
+  var date = new Date().toLocaleDateString('hu-HU');
+  var lines = [];
+  lines.push('Egri csillagok kvíz' + (nm ? ' – ' + nm : ''));
+  lines.push(d.correct + '/' + d.total + ' helyes válasz (' + d.pct + '%), tájékoztató jegy: ' + d.gradeName + ' (' + d.grade + ')');
+  lines.push('Részek: ' + d.byTopic.map(function(x){ return x.name + ' ' + x.good + '/' + x.all; }).join(', '));
+  lines.push(date);
+  return lines.join('\n');
+}
+$('r-retry').addEventListener('click', function(){
+  var d = resultData();
+  if (d.wrong.length) startRun(d.wrong.map(function(w){ return w.qi; }));
+});
+$('r-new').addEventListener('click', function(){
+  S.view = 'start'; S.run = null; render(); window.scrollTo(0, 0); $('start').focus();
+});
+$('r-copy').addEventListener('click', function(){
+  var text = resultText();
+  function fallback(){
+    var ta = $('r-copytext'); ta.value = text; ta.hidden = false; ta.focus(); ta.select();
+    $('r-copystatus').textContent = 'A másolás itt nem sikerült automatikusan. Jelöld ki a fenti szöveget, és másold ki.';
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        $('r-copystatus').textContent = 'Kimásolva. Beillesztheted üzenetbe vagy e-mailbe.';
+      }, fallback);
+    } else fallback();
+  } catch (err){ fallback(); }
+});
+
+/* ---------- Shared ---------- */
+$('start').addEventListener('click', function(){
+  var p = pool(); if (!p.length) return;
+  startRun(shuffle(p).slice(0, plannedCount()));
+});
+$('q-next').addEventListener('click', next);
+
+document.addEventListener('keydown', function(e){
+  if (S.view !== 'quiz' || !S.run || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target && e.target.matches && e.target.matches('input, textarea')) return;
+  var R = S.run, it = R.items[R.idx], answered = isAnswered(R, R.idx);
+  var k = (e.key || '').toLowerCase();
+  var pos = '1234'.indexOf(k); if (pos < 0 || k === '') pos = 'abcd'.indexOf(k);
+  if (!answered && k.length === 1 && pos >= 0 && pos < it.order.length){
+    e.preventDefault(); pick(it.order[pos]);
+  } else if (answered && (e.key === 'Enter' || e.key === 'ArrowRight') && e.target !== $('q-next')){
+    e.preventDefault(); next();
+  }
+});
+
+function render(){
+  $('wrap').setAttribute('data-view', S.view);
+  $('v-start').hidden = S.view !== 'start';
+  $('v-quiz').hidden = S.view !== 'quiz';
+  $('v-result').hidden = S.view !== 'result';
+  if (S.view === 'start') syncStart();
+  else if (S.view === 'quiz') renderQuiz();
+  else renderResult();
+}
+
+function boot(data){
+  if (data && data.S && typeof data.S === 'object'){
+    var d = data.S;
+    if (d.view === 'quiz' || d.view === 'result' || d.view === 'start') S.view = d.view;
+    if (typeof d.count === 'string') S.count = d.count;
+    if (Array.isArray(d.topics)) S.topics = d.topics;
+    if (typeof d.name === 'string') S.name = d.name;
+    S.run = d.run && Array.isArray(d.run.items) && d.run.items.every(function(it){ return Q[it.qi]; }) ? d.run : null;
+    if (S.view !== 'start' && !S.run) S.view = 'start';
+  }
+  render();
+}
+
+buildStart();
+var hot = window.claude && window.claude.hot;
+if (hot && typeof hot.snapshot === 'function') hot.snapshot(function(){ return {S:S}; });
+if (hot && typeof hot.ready === 'function') hot.ready(boot); else boot((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
