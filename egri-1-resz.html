@@ -171,7 +171,7 @@ kbd{font-family:var(--f-body);font-size:.78rem;font-weight:600;border:1px solid 
     <p class="eyebrow">Kötelező olvasmány · 1. rész teszt</p>
     <h1>Egri csillagok</h1>
     <p class="motto">„Ha félsz, nem élsz!”</p>
-    <p class="lede"><span id="lede-n">20</span> kérdés az első részből: Hol terem a magyar vitéz? Minden válasz után rövid magyarázatot kapsz, a végén pedig tájékoztató jegyet és a hibás kérdések listáját.</p>
+    <p class="lede"><span id="lede-n">20</span> kérdés az első részből: Hol terem a magyar vitéz? Egy körben 20 véletlenszerűen kiválasztott kérdést kapsz. Minden válasz után rövid magyarázatot kapsz, a végén pedig tájékoztató jegyet és a hibás kérdések listáját.</p>
   </header>
 
   <main>
@@ -183,7 +183,8 @@ kbd{font-family:var(--f-body);font-size:.78rem;font-weight:600;border:1px solid 
         <legend class="label">Hány kérdés legyen?</legend>
         <div class="segctl">
           <input type="radio" name="count" id="c-10" value="10"><label for="c-10">10</label>
-          <input type="radio" name="count" id="c-all" value="all" checked><label for="c-all">Mind (<span id="c-all-n">20</span>)</label>
+          <input type="radio" name="count" id="c-20" value="20" checked><label for="c-20">20</label>
+          <input type="radio" name="count" id="c-all" value="all"><label for="c-all">Mind (<span id="c-all-n">20</span>)</label>
         </div>
       </fieldset>
 
@@ -278,19 +279,28 @@ var TOPICS = [
 var Q = [
   {t:"r1", q:"Melyik évben kezdődik a regény?",
    a:["1533-ban", "1541-ben", "1552-ben", "1514-ben"],
-   e:"A történet 1533 májusában kezdődik a Mecsekben, Keresztes falu közelében. 1541 Buda eleste, 1552 az egri ostrom éve."},
+   e:"A történet 1533 májusában kezdődik a Mecsekben, Keresztesfalva közelében. 1541 Buda eleste, 1552 az egri ostrom éve."},
   {t:"r1", q:"Hány évesek a gyerekek a regény elején?",
    a:["Gergő 7, Vicuska 5 éves", "Gergő 10, Vicuska 8 éves", "Gergő 12, Vicuska 10 éves", "Gergő 5, Vicuska 7 éves"],
    e:"Gergő hétéves, Vicuska (Cecey Éva) ötéves."},
   {t:"r1", q:"Hogy hívják a lovat, amelyre Gergő vigyáz?",
    a:["Szürke", "Villám", "Csillag", "Pejkó"],
    e:"A Szürke elkóborol, a török ezért találja meg a lovat és a gyerekeket is."},
+  {t:"r1", q:"Kinek a lova a Szürke?",
+   a:["Gergő nagyapjáé", "Cecey Péteré", "Dobó Istváné", "Bálint papé"],
+   e:"A Szürke Gergő nagyapjának a lova. A gyerekek fürdés közben vigyáznak rá."},
   {t:"r1", q:"Hogy hívják a félszemű janicsárt, aki elrabolja a gyerekeket?",
    a:["Jumurdzsák", "Tulipán", "Hajván", "Veli bég"],
    e:"Jumurdzsák a lovat és a két gyereket is elviszi. Később az egész regényen át keresi Gergelyt."},
   {t:"r1", q:"Miért érkezik Dobó István Keresztesre, Cecey Péter falujába?",
    a:["Móré László rablólovagot keresi", "A király küldi adót szedni", "Vicuskát akarja feleségül venni", "Gábor papot keresi"],
-   e:"Dobó és társai Móré László rablólovag nyomában járnak, ezért érkeznek Keresztesre."},
+   e:"Dobó Török Bálint vitéze. Öt társával a megszökött Móré László rablólovag nyomában jár."},
+  {t:"r1", q:"Ki Bálint pap?",
+   a:["Keresztesfalva papja, Cecey barátja", "A szigetvári vár papja", "Egy rab pap a török szekéren", "Dobó István testvére"],
+   e:"Bálint pap a falu papja, Cecey barátja és vitapartnere. A rabszekéren Gábor pap van, nem ő."},
+  {t:"r1", q:"Kinek a levelét olvassák fel Ceceynél, és mit kér benne?",
+   a:["Fráter Györgyét: Cecey költözzön Budára János királyhoz", "Török Bálintét: küldje Szigetvárra Vicuskát", "Dobó Istvánét: adjon neki katonákat", "A szultánét: adja meg magát"],
+   e:"Fráter György (György barát) Budára hívja Ceceyt János király mellé, de Cecey nem akar menni."},
   {t:"r1", q:"Miért hiszik otthon, hogy a gyerekek vízbe fulladtak?",
    a:["A patak partján megtalálják a ruhájukat", "A Szürke egyedül jön haza", "Egy pásztor látta őket a vízben", "Jumurdzsák ezt üzeni a falunak"],
    e:"A ruháik a patakparton maradtak, ezért a falubeliek a legrosszabbra gondolnak."},
@@ -300,49 +310,73 @@ var Q = [
   {t:"r1", q:"Kik vannak még a rabok között?",
    a:["Gábor pap és Sárközi, a cigány", "Dobó István és Mekcsey", "Török Bálint és a fiai", "Tulipán és Hajván"],
    e:"Gábor papot a törökök megkínozták. Sárközi, a ragyás arcú cigány később is fontos szereplő lesz."},
+  {t:"r1", q:"Melyik rab egri legény a török szekéren?",
+   a:["Kocsis Gáspár", "Varsányi Imre", "Sárközi", "Móré László"],
+   e:"Kocsis Gáspár egri legény, aki szintén a török rabjai között van."},
   {t:"r1", q:"Mit lát Gergő, amikor Jumurdzsák a lovához megy?",
    a:["A rabolt kincs egy részét a nyereg titkos zsebébe rejti", "Levelet ír a szultánnak", "Gyűrűt húz az ujjára", "Megitatja a lovat a patakban"],
    e:"Jumurdzsák a saját részét a nyereg titkos zsebében tartja. Ez később Gergő szerencséje lesz."},
+  {t:"r1", q:"Melyik rab ismeri a Konstantinápolyba vezető utat, mert már járt ott?",
+   a:["Egy nagyfejű parasztember", "Margit, a parasztlány", "Sárközi, a cigány", "Kocsis Gáspár"],
+   e:"A nagyfejű parasztember már volt rab a törököknél, ezért el tudja mondani, merre viszik őket."},
   {t:"r1", q:"Mit vésett egy korábbi rab arra a bilincsre, amelyet most Gábor pap visel?",
    a:["A Konstantinápolyba vezető út helységneveit", "Egy imádságot", "A saját nevét és faluját", "Buda várának rajzát"],
    e:"A rab egy hosszú út állomásait karcolta a vasba: ez a rabok útja a török birodalomba."},
   {t:"r1", q:"Ki a sebhelyes arcú rab, aki megmutatná a törököknek Cecey házát?",
    a:["Móré László", "Varsányi Imre", "Fürjes Ádám", "Tulipán"],
    e:"Móré László rablólovag a saját szabadságáért cserébe elárulná Ceceyéket."},
+  {t:"r1", q:"Mit felel a sebhelyes arcú rab, amikor Gábor pap a nevét kérdezi?",
+   a:["„Rab a nevem.”", "„Móré László vagyok.”", "„Nincs nevem.”", "„Török Bálint embere vagyok.”"],
+   e:"Móré nem árulja el a nevét, csak annyit mond kedvetlenül: „Rab a nevem.”"},
   {t:"r1", q:"Hogyan szöknek meg a gyerekek?",
    a:["Éjjel a Szürkén, és Jumurdzsák lovát is magukkal viszik", "Cecey váltságdíjat fizet értük", "Margit kinyitja a bilincsüket, és gyalog futnak haza", "Dobó katonái csatában kiszabadítják őket"],
    e:"Amíg a törökök alszanak, Gergő elvezeti Vicuskát. A török lova is velük megy, a nyeregzsebben az arannyal."},
+  {t:"r1", q:"Ki Varsányi Imre?",
+   a:["Zarándok, aki török lábnyomokat látott", "A falu bírója", "Móré László szolgája", "Dobó egyik katonája"],
+   e:"Varsányi a keresés közben bevallja, hogy török lábnyomokat látott. Később, az egri ostromnál ő lesz a magyarok kémje."},
+  {t:"r1", q:"Hová lovagol Dobó segítségért, amikor kiderül, hogy Móré a törökökkel van?",
+   a:["Pécsre", "Budára", "Szigetvárra", "Egerbe"],
+   e:"Dobó Pécsre lovagol, és 30 zsoldossal tér vissza a falu védelmére."},
   {t:"r1", q:"Kit veszít el Gergő, amikor a törökök megtámadják a falut?",
    a:["Az édesanyját", "Az édesapját", "Vicuskát", "Gábor papot"],
-   e:"A törökök felgyújtják a falut, és megölik Gergő édesanyját."},
+   e:"A törökök felgyújtják a falut, és megölik Gergő édesanyját. Cecey a fogadott fiává teszi Gergőt."},
   {t:"r1", q:"Mit köt Dobó István Gergő derekára?",
    a:["Egy kis kardot", "Egy tőrt", "Egy aranyláncot", "Egy íjat és tegezt"],
    e:"Dobó a zsákmányból egy piros bársonyhüvelyű kis kardot ad Gergőnek. Látja benne a jövendő vitézt."},
   {t:"r1", q:"Ki jósol Dobónak és Gergőnek?",
    a:["Beske, a cigányasszony", "Margit, a parasztlány", "Gábor pap", "Cecey Péterné"],
-   e:"Beske cigányasszony a kiszabadított rabok között van, ő jósol a két vitéznek."},
+   e:"Beske cigányasszony, Sárközi felesége a kiszabadított rabok között van, ő jósol a két vitéznek."},
   {t:"r1", q:"Mit tud meg Gábor pap Jumurdzsákról, amikor beszélgetnek?",
-   a:["Hogy félig magyar", "Hogy a szultán fia", "Hogy Móré László testvére", "Hogy régen keresztény pap volt"],
-   e:"Gábor pap elkéri Dobótól a fogoly Jumurdzsákot, és a beszélgetésükből kiderül, hogy félig magyar."},
+   a:["Hogy magyar anyától született, és kisgyerekként került a janicsárok közé", "Hogy a szultán fia", "Hogy Móré László testvére", "Hogy régen keresztény pap volt"],
+   e:"Jumurdzsák félig magyar: az anyja magyar volt, őt kisgyerekként nevelték janicsárnak."},
+  {t:"r1", q:"Kiről kérdezi Gábor pap Jumurdzsákot?",
+   a:["Az öccséről, akit szintén elraboltak a törökök", "Az édesanyjáról", "Móré Lászlóról", "A szultánról"],
+   e:"Gábor pap öccsét, Somogyi Imrét is elrabolták a törökök. A pap azt kérdezi, látta-e, de Jumurdzsák hazudik neki."},
   {t:"r1", q:"Mit tesz Gábor pap a fogoly Jumurdzsákkal?",
    a:["Elengedi, de elveszi az amulettjét", "Felakasztja egy fára", "Rabként magával viszi Szigetvárra", "Visszaadja Dobó katonáinak"],
-   e:"A pap szabadon engedi, de a nyakában hordott selyemzacskót, az amulettet elveszi tőle."},
+   e:"A pap meggyőzi a rabokat, hogy ne öljék meg Jumurdzsákot. Szabadon engedi, de az amulettjét, egy selyemzacskót elveszi tőle."},
   {t:"r1", q:"Mi van a selyemzacskóban?",
    a:["Egy gyűrű félholddal és öt csillaggal", "Eger várának rajza", "Török aranypénzek", "A szultán levele"],
    e:"A sötét kövű gyűrűn félhold és öt gyémántcsillag van. Ezek a csillagok adják a regény címét is: Egri csillagok."},
   {t:"r1", q:"Mit találnak Gábor pap szülőfalujában, Kishidán?",
    a:["A falu romokban, a pap anyja halott", "Ünneplő falusiakat", "Török katonákat, akik elfogják őket", "Gábor pap testvérét, aki várja őket"],
-   e:"A törökök elpusztították a falut. Gábor pap és Gergő két napig temetik a halottakat."},
+   e:"A törökök elpusztították a Balaton melletti falut. Gábor pap és Gergő két napig temetik a halottakat."},
   {t:"r1", q:"Hová és kihez viszi Gábor pap Gergőt a rész végén?",
    a:["Szigetvárra, Török Bálinthoz", "Egerbe, Dobó Istvánhoz", "Budára, a királyhoz", "Pécsre, a püspökhöz"],
-   e:"Dobó kérésére viszi oda. Török Bálint a fiaival, Jancsival és Ferivel együtt neveli Gergőt, a tanítójuk Gábor pap lesz."}
+   e:"Dobó kérésére viszi oda. Török Bálint a fiaival, Jancsival és Ferivel együtt neveli Gergőt, a tanítójuk Gábor pap lesz."},
+  {t:"r1", q:"Kiket győz le Török Bálint a szigetvári lovagi tornán?",
+   a:["Két török rabját, Ahmedet és Papagájt", "Dobó Istvánt és Mekcseyt", "Mórét és Jumurdzsákot", "Két magyar lovagot"],
+   e:"Bálint legyőzi két török rabját. Papagáj ezután megátkozza őt."},
+  {t:"r1", q:"Ki Kata asszony?",
+   a:["Török Bálint felesége", "Cecey Péter felesége", "Gergő édesanyja", "Margit anyja"],
+   e:"Kata asszony Török Bálint felesége. Szigetváron ő is fogadja Gábor papot és Gergőt."}
 ];
 
 var LETTERS = ['A','B','C','D','E'];
 var GRADES = [[90,5,'jeles'],[75,4,'jó'],[60,3,'közepes'],[40,2,'elégséges'],[0,1,'elégtelen']];
 var $ = function(id){ return document.getElementById(id); };
 
-var S = {view:'start', count:'all', topics:TOPICS.map(function(t){return t.id;}), name:'', run:null};
+var S = {view:'start', count:'20', topics:TOPICS.map(function(t){return t.id;}), name:'', run:null};
 
 function shuffle(arr){
   var a = arr.slice();
