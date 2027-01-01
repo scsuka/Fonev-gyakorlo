@@ -171,20 +171,20 @@ kbd{font-family:var(--f-body);font-size:.78rem;font-weight:600;border:1px solid 
     <p class="eyebrow">Kötelező olvasmány · 1. rész teszt</p>
     <h1>Egri csillagok</h1>
     <p class="motto">„Ha félsz, nem élsz!”</p>
-    <p class="lede"><span id="lede-n">20</span> kérdés az első részből: Hol terem a magyar vitéz? Egy körben 20 véletlenszerűen kiválasztott kérdést kapsz. Minden válasz után rövid magyarázatot kapsz, a végén pedig tájékoztató jegyet és a hibás kérdések listáját.</p>
+    <p class="lede"><span id="lede-n">20</span> kérdés az első részből: Hol terem a magyar vitéz? A teszt az összes kérdést tartalmazza, a történet sorrendjében. Minden válasz után rövid magyarázatot kapsz, a végén pedig tájékoztató jegyet és a hibás kérdések listáját.</p>
   </header>
 
   <main>
     <!-- Setup -->
     <section class="sheet" id="v-start" aria-labelledby="start-title">
-      <h2 id="start-title">Állítsd össze a kört</h2>
+      <h2 id="start-title">Kezdés</h2>
 
-      <fieldset class="field">
+      <fieldset class="field" hidden>
         <legend class="label">Hány kérdés legyen?</legend>
         <div class="segctl">
           <input type="radio" name="count" id="c-10" value="10"><label for="c-10">10</label>
-          <input type="radio" name="count" id="c-20" value="20" checked><label for="c-20">20</label>
-          <input type="radio" name="count" id="c-all" value="all"><label for="c-all">Mind (<span id="c-all-n">20</span>)</label>
+          <input type="radio" name="count" id="c-20" value="20"><label for="c-20">20</label>
+          <input type="radio" name="count" id="c-all" value="all" checked><label for="c-all">Mind (<span id="c-all-n">20</span>)</label>
         </div>
       </fieldset>
 
@@ -376,7 +376,7 @@ var LETTERS = ['A','B','C','D','E'];
 var GRADES = [[90,5,'jeles'],[75,4,'jó'],[60,3,'közepes'],[40,2,'elégséges'],[0,1,'elégtelen']];
 var $ = function(id){ return document.getElementById(id); };
 
-var S = {view:'start', count:'20', topics:TOPICS.map(function(t){return t.id;}), name:'', run:null};
+var S = {view:'start', count:'all', topics:TOPICS.map(function(t){return t.id;}), name:'', run:null};
 
 function shuffle(arr){
   var a = arr.slice();
